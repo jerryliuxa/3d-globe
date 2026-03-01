@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D 全球可视化 - GitHub Codespace</title>
+    <!-- 引入 CesiumJS 样式和脚本 -->
+    <script src="https://cesium.com/downloads/cesiumjs/releases/1.108/Build/Cesium/Cesium.js"></script>
+    <link href="https://cesium.com/downloads/cesiumjs/releases/1.108/Build/Cesium/Widgets/widgets.css" rel="stylesheet">
+    <style>
+        body { margin: 0; padding: 0; overflow: hidden; font-family: 'Segoe UI', sans-serif; }
+        #cesiumContainer { width: 100%; height: 100vh; }
+        .overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            z-index: 100;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.2);
+            max-width: 300px;
+        }
+        h1 { margin: 0 0 10px 0; font-size: 1.2rem; color: #4facfe; }
+        p { margin: 5px 0; font-size: 0.9rem; color: #ddd; }
+        .status { color: #00ff88; font-size: 0.8rem; margin-top: 10px; display: flex; align-items: center; }
+        .status::before { content: '●'; margin-right: 5px; color: #00ff88; }
+        button {
+            background: linear-gradient(45deg, #4facfe, #00f2fe);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        button:hover { transform: scale(1.05); }
+    </style>
+</head>
+<body>
+    <div class="overlay">
+        <h1>🌍 3D 全球可视化</h1>
+        <p>部署于：<strong>GitHub Codespaces</strong></p>
+        <p>引擎：CesiumJS</p>
+        <p>当前视角实时渲染中...</p>
+        <div class="status">系统运行正常</div>
+        <button onclick="flyToRandom()">🎲 随机飞往一个城市</button>
+    </div>
+    <div id="cesiumContainer"></div>
+    <script>
+        // 初始化 Cesium 视图
+        const viewer = new Cesium.Viewer('cesiumContainer', {
+            terrainProvider: Cesium.createWorldTerrain(),
+            animation: false,
+            timeline: false,
+            fullscreenButton: true,
+            homeButton: true,
+            sceneModePicker: true,
+            navigationHelpButton: true,
+            baseLayerPicker: true
+        });
+
+        // 移除版权信息 (仅用于本地开发测试)
+        viewer.cesiumWidget.creditContainer.style.display = "none";
+
+        // 定义标记点数据
+        const cities = [
+            { name: "北京，中国", lat: 39.9042, lon: 116.4074, desc: "首都" },
+            { name: "纽约，美国", lat: 40.7128, lon: -74.0060, desc: "金融中心" },
+            { name: "伦敦，英国", lat: 51.5074, lon: -0.1278, desc: "历史之都" },
+            { name: "东京，日本", lat: 35.6762, lon: 139.6503, desc: "科技前沿" },
+            { name: "悉尼，澳大利亚", lat: -33.8688, lon: 151.2093, desc: "南半球明珠" },
+            { name: "开普敦，南非", lat: -33.9249, lon: 18.4241, desc: "非洲南端" },
+            { name: "里约热内卢，巴西", lat: -22.9068, lon: -43.1729, desc: "热情桑巴" }
+        ];
+
+        // 添加标记的函数
+        function addMarker(city) {
+            viewer.entities.add({
+                name: city.name,
+                position: Cesium.Cartesian3.fromDegrees(city.lon, city.lat, 100),
+                point: {
+                    pixelSize: 10,
+                    color: Cesium.Color.RED,
+                    outlineColor: Cesium.Color.WHITE,
+                    outlineWidth: 2
+                },
+                label: {
+                    text: city.name,
+                    font: '14pt monospace',
+                    style: Cesium.LabelStyle.FILL_AND_OUTLINE,
+                    outlineWidth: 2,
+                    verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
+                    pixelOffset: new Cesium.Cartesian2(0, -9)
+                }
+            });
+        }
+
+        // 初始化所有标记
+        cities.forEach(addMarker);
+
+        // 随机飞行函数
+        window.flyToRandom = function() {
+            const randomCity = cities[Math.floor(Math.random() * cities.length)];
+            viewer.camera.flyTo({
+                destination: Cesium.Cartesian3.fromDegrees(randomCity.lon, randomCity.lat, 2000000),
+                orientation: {
+                    heading: Cesium.Math.toRadians(0.0),
+                    pitch: Cesium.Math.toRadians(-20.0),
+                    roll: 0.0
+                },
+                duration: 3
+            });
+            // 更新 UI 提示
+            const statusDiv = document.querySelector('.status');
+            statusDiv.innerHTML = `✈️ 飞往：${randomCity.name}`;
+            setTimeout(() => {
+                statusDiv.innerHTML = '<span style="color:#00ff88">●</span> 系统运行正常';
+            }, 4000);
+        };
+
+        // 初始飞到亚洲区域
+        viewer.camera.flyTo({
+            destination: Cesium.Cartesian3.fromDegrees(105, 35, 10000000),
+            duration: 2
+        });
+    </script>
+</body>
+</html>
